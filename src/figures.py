@@ -83,32 +83,140 @@ def type_handles():
     return [Line2D([], [], ls="", marker=m, mfc=c, mec="white", ms=8, label=n) for c, m, n in TYPE.values()]
 
 
-def fig_framework():
-    fig, ax = plt.subplots(figsize=(7.2, 3.9))
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 56)
+def fig_framework(c, d, boot, ranks, traj):
+    """Two evidence streams merging into the zone ranking; thumbnails are drawn from the results."""
+    w_in, h_in = 7.2, 4.7
+    fig = plt.figure(figsize=(w_in, h_in))
+    ax = fig.add_axes([0, 0, 1, 1])
+    W, H = 100.0, 100.0 * h_in / w_in
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, H)
     ax.axis("off")
+    ink = "#333333"
 
-    def box(x, y, text, color):
-        ax.add_patch(FancyBboxPatch((x, y), 27, 11, boxstyle="round,pad=0.6,rounding_size=1.6",
-                                    fc=color + "22", ec=color, lw=1.2))
-        ax.text(x + 13.5, y + 5.5, text, ha="center", va="center", fontsize=8.5)
+    def rounded(x, y, w, h, fc, ec, lw=1.0, z=1):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.2", fc=fc, ec=ec,
+                                    lw=lw, zorder=z))
+
+    def card(x, y, w, h, head, foot, color):
+        rounded(x, y, w, h, "white", color, z=2)
+        ax.text(x + w / 2, y + h - 2.2, head, ha="center", va="center", fontsize=8.3, fontweight="bold", zorder=3)
+        ax.text(x + w / 2, y + 3.1, foot, ha="center", va="center", fontsize=7.3, linespacing=1.15, zorder=3)
+
+    def thumb(x, y, w, h):
+        a = fig.add_axes([x / W, y / H, w / W, h / H], zorder=5)
+        a.tick_params(labelsize=6, length=2, pad=1)
+        return a
 
     def arrow(a, b):
-        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=10, color="#333333", lw=0.9))
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=ink, lw=1.1, zorder=4,
+                                     shrinkA=0, shrinkB=0))
 
-    ax.text(1, 54, "(a) Injury evidence: CISS crashes, 2017\u20132024", fontsize=9.5, fontweight="bold")
-    ax.text(1, 24.5, "(b) Exposure: NGSIM arterial trajectories", fontsize=9.5, fontweight="bold")
-    box(2, 40, "Light-vehicle occupants\nWinSMASH Delta-V, MAIS\nsampling weights", BLUE)
-    box(37, 40, "Mode-specific risk curves\npower and linear forms\n$p_m(\\Delta v)$", BLUE)
-    box(72, 40, "PSU bootstrap within strata\ngrouped cross-validation\nimplied exponent $k$", BLUE)
-    box(2, 10, "Two corridors, nine\nintersections; TTC and\nPET conflicts", GREEN)
-    box(37, 10, "Delta-V of each conflict\nbraking 0, 4, 8 m s$^{-2}$\nmatched crash mode", GREEN)
-    box(72, 10, "Zone score\n$\\sum w_{TTC}\\,p_m(\\Delta v)$\nrank and P(rank = 1)", RED)
-    for x in (29.8, 64.8):
-        arrow((x, 45.5), (x + 6.4, 45.5))
-        arrow((x, 15.5), (x + 6.4, 15.5))
-    arrow((50.5, 39), (80, 22.3))
+    cw, ch, gap = 21.0, 27.0, 3.0
+    xs = [2.0 + i * (cw + gap) for i in range(3)]
+    ya, yb = 34.4, 1.8
+    for y, color, fill, title in ((ya, BLUE, "#EAF3FA", "(a) Injury evidence: CISS crashes, 2017\u20132024"),
+                                  (yb, GREEN, "#E8F5F0", "(b) Conflict exposure: NGSIM arterials")):
+        rounded(0.6, y - 1.3, 72.8, ch + 4.6, fill, "none", z=0)
+        ax.text(2.2, y + ch + 1.5, title, va="center", fontsize=9, fontweight="bold", color=color)
+
+    # (a) crash sample, risk curves, uncertainty
+    card(xs[0], ya, cw, ch, "Crash sample", f"{len(d):,} light-vehicle occupants\nWinSMASH Delta-V, MAIS,\ncase weights",
+         BLUE)
+    a = thumb(xs[0] + 3.0, ya + 9.6, cw - 5.0, 11.8)
+    a.hist(d["dv"], bins=np.arange(0, 62, 3), color=BLUE, alpha=0.85)
+    a.set_yticks([])
+    a.spines["left"].set_visible(False)
+    a.set_xticks([0, 20, 40, 60], ["0", "20", "40", "60 km/h"])
+
+    card(xs[1], ya, cw, ch, "Risk curves by crash mode", "power and linear forms,\nweighted likelihood:\n$p_m(\\Delta v)$",
+         BLUE)
+    a = thumb(xs[1] + 4.0, ya + 9.6, cw - 6.0, 11.8)
+    v = np.linspace(1, 60, 200)
+    for form, col, ls in (("log", RED, "-"), ("linear", BLUE, "--")):
+        a.plot(v, predict(boot[f"point_mais2_{form}"], v, MODE_ORDER[0], form), ls, color=col, lw=1.3)
+    a.set_xticks([0, 30, 60])
+    a.set_yticks([0, 0.5])
+    a.set_ylim(0, 0.65)
+    a.text(0.04, 0.97, "MAIS2+, rear-end", transform=a.transAxes, va="top", fontsize=6.3)
+    a.text(0.04, 0.78, "power", transform=a.transAxes, va="top", fontsize=6.3, color=RED)
+    a.text(0.04, 0.61, "linear (dashed)", transform=a.transAxes, va="top", fontsize=6.3, color=BLUE)
+
+    card(xs[2], ya, cw, ch, "Uncertainty and exponent", "1,000 PSU bootstrap draws,\ngrouped cross-validation,\nimplied exponent $k$",
+         BLUE)
+    a = thumb(xs[2] + 4.0, ya + 9.6, cw - 6.0, 11.8)
+    k = pd.read_csv(OUT / "implied_k.csv")
+    for form, col, ls in (("log", RED, "-"), ("linear", BLUE, "--")):
+        g = k[(k["model"] == f"mais2_{form}") & (k["mode"] == MODE_ORDER[0])]
+        a.fill_between(g["dv_kmh"], g["lo"], g["hi"], color=col, alpha=0.18, lw=0)
+        a.plot(g["dv_kmh"], g["k"], ls, color=col, lw=1.3)
+    a.set_ylim(0, 3.2)
+    a.set_yticks([0, 1, 2, 3])
+    a.text(0.97, 0.03, "$k$ vs. Delta-V (km/h)", transform=a.transAxes, ha="right", va="bottom", fontsize=6.3)
+
+    # (b) trajectories, Delta-V, crash-mode matching
+    card(xs[0], yb, cw, ch, "Trajectory conflicts", f"TTC $\\leq$ 1.5 s (PET $\\leq$ 5 s\nif observed): {len(c):,} conflicts\nat nine intersections",
+         GREEN)
+    a = thumb(xs[0] + 4.5, yb + 9.0, cw - 9.0, 13.2)
+    base_map(a, traj[("Lankershim", 3)], 55, s=1.5)
+    g = c[(c["site"] == "Lankershim") & (c["intersection"] == 3)]
+    for t, (col, m, _) in TYPE.items():
+        h = g[g["conflict_type"] == t]
+        a.scatter(h["rx"], h["ry"], s=5, c=col, marker=m, lw=0, zorder=4)
+
+    card(xs[1], yb, cw, ch, "Delta-V of each conflict", "$\\Delta v = |\\mathbf{v}_a - \\mathbf{v}_b|\\,/\\,2$\neach speed less $d \\cdot$TTC\n(not below 0); $d$ = 0, 4, 8 m s$^{-2}$",
+         GREEN)
+    o = np.array([xs[1] + 4.0, yb + 13.0])
+    pa, pb = o + [13.0, 1.0], o + [6.0, 8.0]
+    for tip, col, lab, off in ((pa, BLUE, "$\\mathbf{v}_a$", (0.6, -1.2)), (pb, ORANGE, "$\\mathbf{v}_b$", (-1.8, 0.2))):
+        ax.add_patch(FancyArrowPatch(o, tip, arrowstyle="-|>", mutation_scale=8, color=col, lw=1.6, zorder=5,
+                                     shrinkA=0, shrinkB=0))
+        ax.text(*(tip + off), lab, fontsize=8, color=col, zorder=6)
+    ax.add_patch(FancyArrowPatch(pb, pa, arrowstyle="<|-|>", mutation_scale=7, color=RED, lw=1.2, ls="--",
+                                 zorder=5, shrinkA=0, shrinkB=0))
+    ax.text(*((pa + pb) / 2 + [0.7, 0.5]), "$2\\Delta v$", fontsize=8, color=RED, zorder=6)
+
+    card(xs[2], yb, cw, ch, "Matched crash mode", "each conflict takes the\ncurve of its crash\nconfiguration", GREEN)
+    for i, (t, mode) in enumerate((("rear-end", "Rear-end"), ("lane-change", "Sideswipe/angle"),
+                                   ("crossing", "Crossing/turning"))):
+        y = yb + 19.8 - i * 4.4
+        col, m, lab = TYPE[t]
+        ax.plot(xs[2] + 1.6, y, m, color=col, ms=5, mew=0, zorder=5)
+        ax.text(xs[2] + 2.7, y, lab, va="center", fontsize=7, zorder=5)
+        arrow((xs[2] + 10.2, y), (xs[2] + 12.0, y))
+        ax.text(xs[2] + 12.4, y, mode.split("/")[0], va="center", fontsize=7, zorder=5)
+
+    for y in (ya + ch / 2 + 1.5, yb + ch / 2 + 1.5):
+        for x in xs[:2]:
+            arrow((x + cw + 0.2, y), (x + cw + gap - 0.2, y))
+
+    # (c) output: zone score and ranking
+    ox, ow = 76.2, 23.2
+    top = ya + ch + 3.3
+    rounded(ox, yb - 1.3, ow, top - yb + 1.3, "#FCEFE6", RED, lw=1.3, z=1)
+    cx = ox + ow / 2
+    ax.text(cx, top - 2.3, "(c) Zone ranking", ha="center", va="center", fontsize=9, fontweight="bold", color=RED)
+    ax.text(cx, top - 8.6, "$S_z=\\sum_{i\\in z} w_i\\,p_{m(i)}(\\Delta v_i)$", ha="center", va="center", fontsize=9)
+    ax.text(cx, top - 14.2, "$w_i$: TTC weight 1, 2 or 3", ha="center", va="center", fontsize=7.3)
+    z = thumb(ox + 2.6, yb + 22.5, ow - 5.2, ow - 5.2)
+    g = ranks[(ranks["decel"] == 0) & (ranks["scheme"] == "MAIS2+ risk, power form")].set_index("zone")
+    norm = Normalize(0, max(g["share"].get(f"Lankershim I3: {n}", 0.0) for n in ZONES))
+    for name, (x, y, w, h) in ZONES.items():
+        zone = f"Lankershim I3: {name}"
+        share = g["share"].get(zone, 0.0)
+        z.add_patch(Rectangle((x, y), w, h, fc=SEQ(norm(share)), ec="#888888", lw=0.5))
+        if zone in g.index and g.loc[zone, "rank"] == 1:
+            z.text(x + w / 2, y + h / 2, "#1", ha="center", va="center", fontsize=7.5, color="white",
+                   fontweight="bold")
+    z.set_xlim(-78, 78)
+    z.set_ylim(-78, 78)
+    z.set_aspect("equal")
+    z.axis("off")
+    ax.text(cx, yb + 20.0, "Lankershim I3, MAIS2+ power", ha="center", va="center", fontsize=6.8)
+    ax.text(cx, yb + 9.5, f"{c['zone'].nunique()} zones ranked;\nprobability of rank 1\nfrom resampled conflicts\nand model draws",
+            ha="center", va="center", fontsize=7.6, linespacing=1.2)
+    for y in (ya + ch / 2 + 1.5, yb + ch / 2 + 1.5):
+        arrow((xs[2] + cw + 0.2, y), (ox - 0.2, y))
     save(fig, "fig01_framework")
 
 
@@ -434,7 +542,7 @@ def main():
     boot = np.load(OUT / "bootstrap_draws.npz")
     ranks = pd.read_csv(OUT / "zone_ranks.csv")
     traj = trajectories()
-    fig_framework()
+    fig_framework(c, d, boot, ranks, traj)
     fig_intersections(c, traj)
     fig_ciss(d)
     fig_risk(d, boot)
