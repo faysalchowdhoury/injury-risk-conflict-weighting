@@ -155,9 +155,13 @@ cd injury-risk-conflict-weighting
 pip install -r requirements.txt
 ```
 
-The companion repository needs its own `data/` and `outputs/` folders in place. Then download the CISS CSV files
-for 2017 to 2024 from `https://static.nhtsa.gov/nhtsa/downloads/CISS/<year>/CISS_<year>_CSV_files.zip` and unzip
-each to `data/ciss/<year>/`.
+Then fetch the raw data. NGSIM is downloaded by the companion repository and CISS by the script here.
+
+```bash
+cd ../severity-aware-conflict-ranking && python run.py   # NGSIM trajectories and the conflict list
+cd ../injury-risk-conflict-weighting
+python src/download_data.py                             # CISS 2017-2024
+```
 
 ```bash
 python src/analysis.py      # injury models, bootstrap, rankings
