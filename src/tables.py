@@ -4,6 +4,7 @@ import pandas as pd
 from analysis import OUT, ROOT, MODE_ORDER
 
 P = ROOT / "paper"
+P.mkdir(exist_ok=True)
 SHORT = dict(zip(MODE_ORDER, ("Rear-end", "Sideswipe/angle", "Crossing/turning")))
 
 def write(name, spec, head, rows):

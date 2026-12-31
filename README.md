@@ -35,9 +35,7 @@ unzipped to `data/ciss/<year>/` for 2017-2024.
     python src/cvdiff.py     # power vs linear cross-validation
     python src/diagnostics.py   # conflict subsets, unequal masses, low-speed test
     python src/figures.py    # 13 figures
-    python src/tables.py     # LaTeX tables
-
-**Manuscript** (working draft, not peer reviewed): [paper/main.pdf](paper/main.pdf)
+    python src/tables.py     # LaTeX tables, written to paper/
 
 **AI use:** Claude Sonnet 5.6 (Anthropic) was used to write the analysis and figure code, run the analysis, and
 draft and revise the manuscript.
