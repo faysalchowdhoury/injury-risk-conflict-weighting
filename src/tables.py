@@ -46,3 +46,25 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def diagnostics_table():
+    d = pd.read_csv(ROOT / "outputs" / "diagnostics.csv")
+
+    def zone(z):
+        site, rest = z.split(": ", 1)
+        return (site.split()[-1] + " " + rest.replace("South leg, stop-bar area", "S stop bar")
+                .replace("South leg, upstream", "S upstream").replace("Box ", "box ").replace(" quadrant", ""))
+
+    rows = ["\\begin{tabular}{lrlll}", "\\toprule",
+            "Conflicts used & $n$ & TTC only & MAIS2+ power & MAIS2+ linear \\\\", "\\midrule"]
+    for variant, g in d[d["decel"] == 0].groupby("variant", sort=False):
+        t = g.set_index("scheme")
+        cells = [f"{zone(t.loc[s, 'top_zone'])} ({t.loc[s, 'top_prob']:.2f})"
+                 for s in ("TTC only", "MAIS2+ power", "MAIS2+ linear")]
+        rows.append(f"{variant} & {t['conflicts'].iloc[0]:,} & " + " & ".join(cells) + " \\\\")
+    rows += ["\\bottomrule", "\\end{tabular}"]
+    (ROOT / "paper" / "tab_diag.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+diagnostics_table()

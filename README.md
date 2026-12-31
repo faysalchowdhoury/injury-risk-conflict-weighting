@@ -12,6 +12,7 @@ unzipped to `data/ciss/<year>/` for 2017-2024.
 ## Run
     python src/analysis.py   # models, bootstrap, rankings
     python src/cvdiff.py     # power vs linear cross-validation
+    python src/diagnostics.py   # rankings on conflict subsets
     python src/figures.py    # 13 figures
     python src/tables.py     # LaTeX tables
 

@@ -1,0 +1,55 @@
+variant,conflicts,decel,scheme,top_zone,top_prob
+All conflicts,2585,0,TTC only,"Lankershim I4: South leg, upstream",0.997
+All conflicts,2585,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.712
+All conflicts,2585,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.563
+All conflicts,2585,4,TTC only,"Lankershim I4: South leg, upstream",0.997
+All conflicts,2585,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.534
+All conflicts,2585,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.715
+All conflicts,2585,8,TTC only,"Lankershim I4: South leg, upstream",0.997
+All conflicts,2585,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.437
+All conflicts,2585,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.711
+Without lane changes,2173,0,TTC only,"Lankershim I4: South leg, upstream",1.0
+Without lane changes,2173,0,MAIS2+ power,Lankershim I4: Box NE quadrant,0.412
+Without lane changes,2173,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.995
+Without lane changes,2173,4,TTC only,"Lankershim I4: South leg, upstream",1.0
+Without lane changes,2173,4,MAIS2+ power,Lankershim I4: Box NW quadrant,0.403
+Without lane changes,2173,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.979
+Without lane changes,2173,8,TTC only,"Lankershim I4: South leg, upstream",1.0
+Without lane changes,2173,8,MAIS2+ power,Lankershim I4: Box NW quadrant,0.739
+Without lane changes,2173,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.881
+TTC at most 1.25 s,1839,0,TTC only,"Lankershim I4: South leg, upstream",0.983
+TTC at most 1.25 s,1839,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.697
+TTC at most 1.25 s,1839,0,MAIS2+ linear,"Lankershim I3: South leg, stop-bar area",0.506
+TTC at most 1.25 s,1839,4,TTC only,"Lankershim I4: South leg, upstream",0.983
+TTC at most 1.25 s,1839,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.555
+TTC at most 1.25 s,1839,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.576
+TTC at most 1.25 s,1839,8,TTC only,"Lankershim I4: South leg, upstream",0.983
+TTC at most 1.25 s,1839,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.432
+TTC at most 1.25 s,1839,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.537
+TTC at most 1.0 s,1132,0,TTC only,"Lankershim I4: South leg, upstream",0.744
+TTC at most 1.0 s,1132,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.657
+TTC at most 1.0 s,1132,0,MAIS2+ linear,"Lankershim I3: South leg, stop-bar area",0.718
+TTC at most 1.0 s,1132,4,TTC only,"Lankershim I4: South leg, upstream",0.744
+TTC at most 1.0 s,1132,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.514
+TTC at most 1.0 s,1132,4,MAIS2+ linear,"Lankershim I3: South leg, stop-bar area",0.547
+TTC at most 1.0 s,1132,8,TTC only,"Lankershim I4: South leg, upstream",0.744
+TTC at most 1.0 s,1132,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.414
+TTC at most 1.0 s,1132,8,MAIS2+ linear,"Lankershim I3: South leg, stop-bar area",0.509
+PET at most 3 s,2425,0,TTC only,"Lankershim I4: South leg, upstream",0.999
+PET at most 3 s,2425,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.66
+PET at most 3 s,2425,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.63
+PET at most 3 s,2425,4,TTC only,"Lankershim I4: South leg, upstream",0.999
+PET at most 3 s,2425,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.521
+PET at most 3 s,2425,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.749
+PET at most 3 s,2425,8,TTC only,"Lankershim I4: South leg, upstream",0.999
+PET at most 3 s,2425,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.435
+PET at most 3 s,2425,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.709
+Equal TTC weights,2585,0,TTC only,"Lankershim I4: South leg, upstream",1.0
+Equal TTC weights,2585,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.579
+Equal TTC weights,2585,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.853
+Equal TTC weights,2585,4,TTC only,"Lankershim I4: South leg, upstream",1.0
+Equal TTC weights,2585,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.351
+Equal TTC weights,2585,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.93
+Equal TTC weights,2585,8,TTC only,"Lankershim I4: South leg, upstream",1.0
+Equal TTC weights,2585,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.406
+Equal TTC weights,2585,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.95
