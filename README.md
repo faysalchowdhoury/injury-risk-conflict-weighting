@@ -1,109 +1,195 @@
-# injury-risk-conflict-weighting
+<div align="center">
 
-How strongly should Delta-V weight intersection traffic conflicts? Injury-risk curves fitted to
-NHTSA CISS 2017-2024, applied to NGSIM conflicts from
-[severity-aware-conflict-ranking](https://github.com/faysalchowdhoury/severity-aware-conflict-ranking)
-(expected as a sibling folder, with its `data/` and `outputs/`).
+# Injury-risk conflict weighting
 
-## What it finds
-Data: 18,092 CISS occupants and 2,585 conflicts at nine intersections.
+**How strongly should Delta-V weight intersection traffic conflicts?**
 
-- A power-form risk curve implies an exponent of 1.7 to 2.2 for moderate or worse injury (MAIS2+). It changes
-  the first-ranked zone, which stays first in 71% of bootstrap replicates without braking (44-53% with braking).
-- A linear-logit curve implies about 0.5 at conflict speeds and keeps the original leader at the main thresholds.
-  Cross-validation does not separate the two curves for MAIS2+.
-- Of rear-end conflicts, 76% lie below the 5th percentile of crash Delta-V, so much of this is extrapolation.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Crash%20data](https://img.shields.io/badge/Crash%20data-NHTSA%20CISS%202017--2024-1F3A5F) ![Trajectories](https://img.shields.io/badge/Trajectories-NGSIM-2A7F7A) ![Status](https://img.shields.io/badge/Status-research%20code-lightgrey)
 
-| Test (power curve, no braking) | Does the new leader stay first? |
-|---|---|
-| Lane-change conflicts removed | No |
-| TTC at most 1.25 s or 1.0 s, PET at most 3 s, equal TTC weights | Yes |
-| Vehicle masses drawn from CISS curb weights | Yes |
-| Risk held flat below the 5th percentile of crash Delta-V | Yes |
+[Findings](#key-findings) · [Method](#method) · [Figures](#figure-gallery) · [Run it](#quick-start) · [Limits](#limits)
 
-## Limits
-- No ranking has been checked against crash history. This is a sensitivity audit, not a validated screening method.
-- The change of leader depends on lane-change conflicts, whose injury curve rests on 557 occupants.
-- CISS samples tow-away crashes; NGSIM covers two short periods on two arterials.
+</div>
 
-## Data (not included)
-CISS CSV files: `https://static.nhtsa.gov/nhtsa/downloads/CISS/<year>/CISS_<year>_CSV_files.zip`,
-unzipped to `data/ciss/<year>/` for 2017-2024.
+Conflict-based screening often weights severity by judgement. This project estimates that weight from crash
+injury data, applies it to real arterial conflicts, and tests how firmly it fixes a location ranking.
 
-## Run
-    python src/analysis.py   # models, bootstrap, rankings
-    python src/cvdiff.py     # power vs linear cross-validation
-    python src/diagnostics.py   # conflict subsets, unequal masses, low-speed test
-    python src/figures.py    # 13 figures
-    python src/tables.py     # LaTeX tables, written to paper/
+**Two injury curves that fit the crash data about equally well can put different zones first.**
 
-**AI use:** Claude Sonnet 5.6 (Anthropic) was used to write the analysis and figure code, run the analysis, and
-draft and revise the manuscript.
+| 18,092 | 2,585 | 9 | 69 |
+|:-:|:-:|:-:|:-:|
+| crash-involved occupants | traffic conflicts | intersections | screening zones |
 
-## Figures
-PDF versions are in [figures/](figures/).
+## Method
 
-### 1. Analysis pipeline
 ![Analysis pipeline](figures/fig01_framework.png)
 
-Injury curves calibrated on crashes (stage 1) are applied to conflicts (stage 2) to score and rank zones (stage 3).
+## Key findings
 
-### 2. Conflict maps of the nine intersections
-![Conflict maps of the nine intersections](figures/fig02_conflict_maps.png)
+| | Power curve | Linear-logit curve |
+|---|---|---|
+| Implied Delta-V exponent (MAIS2+) | 1.7 to 2.2 | about 0.5 at conflict speeds |
+| First-ranked zone versus TTC only | changes | unchanged at the main thresholds |
+| Stability without braking | new leader first in 71% of replicates | two zones split 56% and 43% |
 
-Each conflict is drawn at its projected collision point over observed vehicle positions, coloured by speed. Side streets were recorded only near each junction.
+- Cross-validation does not separate the two curves for MAIS2+.
+- 76% of rear-end conflicts lie below the 5th percentile of crash Delta-V, so much of this is extrapolation.
 
-### 3. CISS crash sample
-![CISS crash sample](figures/fig03_ciss_sample.png)
+### Does the power-curve leader stay first?
 
-Occupants by Delta-V (top) and weighted proportion injured (bottom), by crash mode.
+| Test (no braking) | Result |
+|---|:-:|
+| TTC at most 1.25 s or 1.0 s | ✅ |
+| PET at most 3 s | ✅ |
+| Equal TTC weights | ✅ |
+| Vehicle masses drawn from CISS curb weights | ✅ |
+| Risk held flat below the 5th percentile of crash Delta-V | ✅ |
+| Lane-change conflicts removed | ❌ |
 
-### 4. Injury-risk curves
-![Injury-risk curves](figures/fig04_risk_curves.png)
+## Figure gallery
 
-By outcome and crash mode, with 95% bootstrap bands. Circles are weighted proportions in Delta-V bins.
+All figures are also available as PDF in [figures/](figures/). Click any image to enlarge it.
 
-### 5. Implied Delta-V exponent
-![Implied Delta-V exponent](figures/fig05_implied_exponent.png)
+<details open>
+<summary><b>Conflicts on the intersections</b></summary>
 
-Power and linear curve forms give very different weights.
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>Conflict maps of the nine intersections</b><br>
+<a href="figures/fig02_conflict_maps.png"><img src="figures/fig02_conflict_maps.png" alt="Conflict maps of the nine intersections"></a><br>
+<sub>Each conflict is drawn at its projected collision point over observed vehicle positions, coloured by speed. Side streets were recorded only near each junction.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Weighted conflict heatmaps</b><br>
+<a href="figures/fig08_heatmaps.png"><img src="figures/fig08_heatmaps.png" alt="Weighted conflict heatmaps"></a><br>
+<sub>No braking. Each panel is scaled to its own maximum, so compare places within a panel only.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>Intersection zone diagrams</b><br>
+<a href="figures/fig09_zone_diagrams.png"><img src="figures/fig09_zone_diagrams.png" alt="Intersection zone diagrams"></a><br>
+<sub>Three Lankershim intersections, no braking, showing each zone's share of the network score.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Delta-V by heading difference</b><br>
+<a href="figures/fig07_angle_deltav.png"><img src="figures/fig07_angle_deltav.png" alt="Delta-V by heading difference"></a><br>
+<sub>By conflict type and assumed braking rate.</sub>
+</td>
+</tr>
+</table>
 
-### 6. Crash data versus conflicts
-![Crash data versus conflicts](figures/fig06_support_gap.png)
+</details>
 
-Delta-V in investigated crashes and in conflicts. Density is on a log scale.
+<details>
+<summary><b>Crash data and injury risk</b></summary>
 
-### 7. Delta-V by heading difference
-![Delta-V by heading difference](figures/fig07_angle_deltav.png)
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>CISS crash sample</b><br>
+<a href="figures/fig03_ciss_sample.png"><img src="figures/fig03_ciss_sample.png" alt="CISS crash sample"></a><br>
+<sub>Occupants by Delta-V (top) and weighted proportion injured (bottom), by crash mode.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Injury-risk curves</b><br>
+<a href="figures/fig04_risk_curves.png"><img src="figures/fig04_risk_curves.png" alt="Injury-risk curves"></a><br>
+<sub>By outcome and crash mode, with 95% bootstrap bands. Circles are weighted proportions in Delta-V bins.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>Implied Delta-V exponent</b><br>
+<a href="figures/fig05_implied_exponent.png"><img src="figures/fig05_implied_exponent.png" alt="Implied Delta-V exponent"></a><br>
+<sub>Power and linear curve forms give very different weights.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Crash data versus conflicts</b><br>
+<a href="figures/fig06_support_gap.png"><img src="figures/fig06_support_gap.png" alt="Crash data versus conflicts"></a><br>
+<sub>Delta-V in investigated crashes and in conflicts. Density is on a log scale.</sub>
+</td>
+</tr>
+</table>
 
-By conflict type and assumed braking rate.
+</details>
 
-### 8. Weighted conflict heatmaps
-![Weighted conflict heatmaps](figures/fig08_heatmaps.png)
+<details>
+<summary><b>Rankings and sensitivity</b></summary>
 
-No braking. Each panel is scaled to its own maximum, so compare places within a panel only.
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>Rank changes across scoring rules</b><br>
+<a href="figures/fig10_rank_bump.png"><img src="figures/fig10_rank_bump.png" alt="Rank changes across scoring rules"></a><br>
+<sub>Leading zones under three braking assumptions, log scale.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Rank probability</b><br>
+<a href="figures/fig11_rank_probability.png"><img src="figures/fig11_rank_probability.png" alt="Rank probability"></a><br>
+<sub>Bootstrap probability that each leading zone takes each of the first five ranks, no braking.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<b>Score composition</b><br>
+<a href="figures/fig12_score_composition.png"><img src="figures/fig12_score_composition.png" alt="Score composition"></a><br>
+<sub>Share of the network score from each conflict type.</sub>
+</td>
+<td width="50%" valign="top">
+<b>Sensitivity</b><br>
+<a href="figures/fig13_sensitivity.png"><img src="figures/fig13_sensitivity.png" alt="Sensitivity"></a><br>
+<sub>Agreement with the TTC-only ranking and stability of the first zone.</sub>
+</td>
+</tr>
+</table>
 
-### 9. Intersection zone diagrams
-![Intersection zone diagrams](figures/fig09_zone_diagrams.png)
+</details>
 
-Three Lankershim intersections, no braking, showing each zone's share of the network score.
+## Quick start
 
-### 10. Rank changes across scoring rules
-![Rank changes across scoring rules](figures/fig10_rank_bump.png)
+```bash
+# the conflict list comes from the companion repository, cloned beside this one
+git clone https://github.com/faysalchowdhoury/severity-aware-conflict-ranking
+git clone https://github.com/faysalchowdhoury/injury-risk-conflict-weighting
+cd injury-risk-conflict-weighting
+pip install -r requirements.txt
+```
 
-Leading zones under three braking assumptions, log scale.
+The companion repository needs its own `data/` and `outputs/` folders in place. Then download the CISS CSV files
+for 2017 to 2024 from `https://static.nhtsa.gov/nhtsa/downloads/CISS/<year>/CISS_<year>_CSV_files.zip` and unzip
+each to `data/ciss/<year>/`.
 
-### 11. Rank probability
-![Rank probability](figures/fig11_rank_probability.png)
+```bash
+python src/analysis.py      # injury models, bootstrap, rankings
+python src/cvdiff.py        # power versus linear cross-validation
+python src/diagnostics.py   # conflict subsets, unequal masses, low-speed test
+python src/figures.py       # 13 figures
+python src/tables.py        # LaTeX tables
+```
 
-Bootstrap probability that each leading zone takes each of the first five ranks, no braking.
+## Repository layout
 
-### 12. Score composition
-![Score composition](figures/fig12_score_composition.png)
+```text
+src/       analysis, tests, figures and tables
+outputs/   result files (coefficients, rankings, probabilities)
+figures/   13 figures as PNG and PDF
+```
 
-Share of the network score from each conflict type.
+Raw data are not included.
 
-### 13. Sensitivity
-![Sensitivity](figures/fig13_sensitivity.png)
+## Limits
 
-Agreement with the TTC-only ranking and stability of the first zone.
+- No ranking has been checked against crash history. This is a sensitivity audit, not a validated screening method.
+- The change of leader depends on lane-change conflicts, whose injury curve rests on 557 occupants.
+- CISS samples tow-away crashes. NGSIM covers two short periods on two arterials.
+
+## Citation
+
+```bibtex
+@misc{chowdhoury_injury_risk_weighting,
+  author = {Chowdhoury, S M Tanvir Faysal Alam},
+  title  = {Injury-risk conflict weighting},
+  year   = {2026},
+  url    = {https://github.com/faysalchowdhoury/injury-risk-conflict-weighting}
+}
+```
