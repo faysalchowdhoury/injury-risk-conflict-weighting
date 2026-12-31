@@ -15,7 +15,7 @@ unzipped to `data/ciss/<year>/` for 2017-2024.
     python src/figures.py    # 13 figures
     python src/tables.py     # LaTeX tables
 
-**Manuscript** (draft, not peer reviewed): [paper/main.pdf](paper/main.pdf)
+**Manuscript** (working draft, not peer reviewed): [paper/main.pdf](paper/main.pdf)
 
 ## Figures
 PDF versions are in [figures/](figures/).
