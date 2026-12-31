@@ -1,4 +1,4 @@
-Crash data calibrate how strongly Delta-V should weight traffic conflicts
+Similar-fitting injury curves can set different screening priorities
 18,092 injury records are linked to 2,585 real arterial intersection conflicts
 A power-law risk curve implies an exponent near 2 and moves the top location
 A linear-logit curve fits about equally well and usually keeps the TTC-only leader

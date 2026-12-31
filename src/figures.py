@@ -84,170 +84,109 @@ def type_handles():
 
 
 def fig_framework(c, d, boot, ranks, traj):
-    """Three numbered stages, top to bottom; every thumbnail is drawn from the results."""
-    w_in, h_in = 7.2, 6.9
-    fig = plt.figure(figsize=(w_in, h_in))
+    """Three side-by-side stages: inputs at the top, operation in the middle, output at the foot."""
+    W, H = 7.0, 4.75  # inches, so data units are inches
+    fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1])
-    W, H = 100.0, 100.0 * h_in / w_in
     ax.set_xlim(0, W)
     ax.set_ylim(0, H)
     ax.axis("off")
-    ink, slate, ochre, rust = "#222222", "#3B5B7A", "#9A6A1F", "#A8432A"
-    xs, cw = (2.0, 36.0, 70.0), 28.0
+    navy, teal, grey, ink = "#1F3A5F", "#2A7F7A", "#8C8C8C", "#222222"
+    pw, xs = 2.14, (0.05, 2.43, 4.81)
 
-    def stage(y, text, color):
-        ax.text(2, y, text, fontsize=10, fontweight="bold", color=color, va="bottom")
-        ax.plot([2, 98], [y - 0.5, y - 0.5], color=color, lw=0.8)
+    def text(x, y, t, size=10, **kw):
+        ax.text(x, y, t, ha=kw.pop("ha", "center"), va="center", fontsize=size, linespacing=1.3, **kw)
 
-    def head(x, y, text):
-        ax.text(x + cw / 2, y, text, ha="center", va="center", fontsize=9, fontweight="bold")
+    def arrow(a, b):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=10, color=ink, lw=1.0, shrinkA=0,
+                                     shrinkB=0))
 
-    def note(x, y, text):
-        ax.text(x + cw / 2, y, text, ha="center", va="center", fontsize=8, linespacing=1.2)
-
-    def thumb(x, y, w, h):
+    def inset(x, y, w, h):
         a = fig.add_axes([x / W, y / H, w / W, h / H])
-        a.tick_params(labelsize=7, length=2, pad=1)
+        a.tick_params(labelsize=9, length=2, pad=1)
         return a
 
-    def arrow(a, b, color=ink, **kw):
-        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=color, lw=1.0, shrinkA=0,
-                                     shrinkB=0, **kw))
+    titles = (("1  Injury calibration", "CISS crashes, 2017\u20132024"),
+              ("2  Conflict exposure", "NGSIM trajectories"),
+              ("3  Zone screening", "Weighting and ranking"))
+    outputs = ("Risk curves $p_m(\\Delta v)$ and\nimplied exponent $k$",
+               "$\\Delta v_i$ and crash mode\nof each conflict",
+               "Zone ranks and probability\nof rank 1 (not validated\nagainst crash history)")
+    for x, (title, sub), out in zip(xs, titles, outputs):
+        ax.add_patch(Rectangle((x, 0.05), pw, H - 0.1, fill=False, ec="#C9C9C9", lw=0.7))
+        text(x + pw / 2, H - 0.22, title, 11.5, fontweight="bold", color=navy)
+        text(x + pw / 2, H - 0.42, sub, 10, color=ink)
+        ax.plot([x + 0.1, x + pw - 0.1], [H - 0.55] * 2, color=navy, lw=0.8)
+        ax.add_patch(Rectangle((x + 0.08, 0.14), pw - 0.16, 0.66, fc="#F4F5F6", ec="#C9C9C9", lw=0.8))
+        text(x + pw / 2, 0.47, out)
+    for x in xs[:2]:
+        arrow((x + pw + 0.02, 0.47), (x + pw + 0.24 + 0.06, 0.47))
 
-    def vec(a, b, color, lw=1.5, ls="-"):
-        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=8, color=color, lw=lw, ls=ls,
-                                     shrinkA=0, shrinkB=0))
-
-    # ---------------------------------------------------------------- stage 1
-    top = H - 3.0
-    stage(top, "1. Crash injury calibration (CISS 2017\u20132024)", slate)
-    hy, py, ph, ny = top - 3.0, top - 17.5, 12.0, top - 22.4
-    head(xs[0], hy, "Crash sample")
-    a = thumb(xs[0] + 4, py, cw - 7, ph)
-    a.hist(d["dv"], bins=np.arange(0, 62, 3), color=slate)
-    a.set_yticks([])
-    a.spines["left"].set_visible(False)
-    a.set_xticks([0, 20, 40, 60])
-    note(xs[0], ny, f"$n$ = {len(d):,} occupants\nDelta-V (km h$^{{-1}}$)")
-
-    head(xs[1], hy, "Risk curves $p_m(\\Delta v)$")
-    a = thumb(xs[1] + 4, py, cw - 7, ph)
+    # 1: sample -> two risk forms
+    x, m = xs[0], xs[0] + pw / 2
+    text(m, 3.95, f"{len(d):,} light-vehicle occupants")
+    arrow((m, 3.7), (m, 3.52))
+    a = inset(x + 0.42, 2.22, 1.6, 1.18)
     v = np.linspace(1, 60, 200)
-    for form, col, ls, lab in (("log", RED, "-", "power"), ("linear", BLUE, "--", "linear")):
-        a.plot(v, predict(boot[f"point_mais2_{form}"], v, MODE_ORDER[0], form), ls, color=col, lw=1.3, label=lab)
-    a.set_xticks([0, 20, 40, 60])
-    a.set_yticks([0, 0.2])
-    a.legend(frameon=False, fontsize=7.5, loc="upper left")
-    note(xs[1], ny, "MAIS2+, rear-end shown\nDelta-V (km h$^{-1}$)")
+    for form, col, ls, lab in (("log", navy, "-", "power"), ("linear", teal, "--", "linear")):
+        a.plot(v, predict(boot[f"point_mais2_{form}"], v, MODE_ORDER[0], form), ls, color=col, lw=1.4, label=lab)
+    a.set_xticks([0, 30, 60])
+    a.set_yticks([0, 0.1, 0.2])
+    a.set_xlabel("Delta-V (km h$^{-1}$)", fontsize=9, labelpad=1)
+    a.set_title("MAIS2+ risk, rear-end", fontsize=9, pad=2)
+    a.legend(frameon=False, fontsize=9, loc="upper left")
+    text(m, 1.68, "Power form:\n$\\mathrm{logit}\\,p=\\alpha_m+\\beta_m \\ln \\Delta v$")
+    text(m, 1.24, "Linear form:\n$\\mathrm{logit}\\,p=\\alpha_m+\\gamma_m \\Delta v/10$")
 
-    head(xs[2], hy, "Implied exponent $k$")
-    a = thumb(xs[2] + 4, py, cw - 7, ph)
-    k = pd.read_csv(OUT / "implied_k.csv")
-    for form, col, ls in (("log", RED, "-"), ("linear", BLUE, "--")):
-        g = k[(k["model"] == f"mais2_{form}") & (k["mode"] == MODE_ORDER[0])]
-        a.fill_between(g["dv_kmh"], g["lo"], g["hi"], color=col, alpha=0.18, lw=0)
-        a.plot(g["dv_kmh"], g["k"], ls, color=col, lw=1.3)
-    a.set_ylim(0, 3.2)
-    a.set_yticks([0, 1, 2, 3])
-    a.set_xticks([10, 30, 50])
-    note(xs[2], ny, "95% band, 1,000 PSU bootstraps\nDelta-V (km h$^{-1}$)")
-    for x in xs[:2]:
-        arrow((x + cw + 1.2, py + ph / 2), (x + cw + 4.8, py + ph / 2))
+    # 2: conflicts -> matched mode -> Delta-V
+    x, m = xs[1], xs[1] + pw / 2
+    text(m, 3.95, f"{len(c):,} conflicts at\n9 intersections")
+    arrow((m, 3.7), (m, 3.52))
+    text(m, 3.36, "Conflict type \u2192 injury curve", 10, fontweight="bold")
+    n = c["conflict_type"].value_counts()
+    for y, t, curve in ((3.08, "rear-end", "rear-end"), (2.62, "lane-change", "sideswipe/angle"),
+                        (2.16, "crossing", "crossing/turning")):
+        text(m, y + 0.09, f"{TYPE[t][2]} ({n[t]:,})")
+        text(m, y - 0.09, f"\u2192 {curve}", color=teal)
+    ax.plot([x + 0.25, x + pw - 0.25], [1.88] * 2, color=grey, lw=0.6)
+    text(m, 1.66, "$\\Delta v_i=\\frac{1}{2}\\,\\|\\mathbf{v}_a-\\mathbf{v}_b\\|$", 12)
+    text(m, 1.21, "braking 0, 4 or 8 m s$^{-2}$\nequal masses")
 
-    # ---------------------------------------------------------------- stage 2
-    mid = top - 31.0
-    stage(mid, "2. Conflict exposure and matching (NGSIM)", ochre)
-    hy, py, ny = mid - 3.0, mid - 17.0, mid - 20.8
-    head(xs[0], hy, "Trajectory conflicts")
-    a = thumb(xs[0] + 8, py - 0.5, 12, 12.5)
-    base_map(a, traj[("Lankershim", 3)], 55, s=1.5)
-    g = c[(c["site"] == "Lankershim") & (c["intersection"] == 3)]
-    for t, (col, m, _) in TYPE.items():
-        h = g[g["conflict_type"] == t]
-        a.scatter(h["rx"], h["ry"], s=5, c=col, marker=m, lw=0, zorder=4)
-    note(xs[0], ny, f"$n$ = {len(c):,} at 9 intersections\n(Lankershim I3 shown)")
-
-    head(xs[1], hy, "Matched crash mode")
-    for i, (t, mode) in enumerate((("rear-end", "Rear-end"), ("lane-change", "Sideswipe/angle"),
-                                   ("crossing", "Crossing/turning"))):
-        y = mid - 7.5 - i * 4.0
-        col, m, lab = TYPE[t]
-        ax.plot(xs[1] + 0.8, y, m, color=col, ms=5, mew=0)
-        ax.text(xs[1] + 2.0, y, lab, va="center", fontsize=8)
-        arrow((xs[1] + 11.6, y), (xs[1] + 14.6, y))
-        ax.text(xs[1] + 15.4, y, mode, va="center", fontsize=8)
-    note(xs[1], ny, "curve taken from stage 1")
-
-    head(xs[2], hy, "Delta-V of each conflict")
-    o = np.array([xs[2] + 3.0, mid - 14.5])
-    pa, pb = o + [17.0, 0.8], o + [8.0, 8.6]
-    half = (pa + pb) / 2
-    vec(o, pa, BLUE)
-    vec(o, pb, ORANGE)
-    ax.plot([pb[0], pa[0]], [pb[1], pa[1]], color=ink, lw=0.8, ls=":")
-    ax.plot([half[0], pa[0]], [half[1], pa[1]], color=rust, lw=3, solid_capstyle="butt")
-    ax.plot(*half, "o", color=rust, ms=3.5)
-    ax.text(*(pa + [0.6, -1.0]), "$\\mathbf{v}_a$", fontsize=9, color=BLUE)
-    ax.text(*(pb + [-2.0, 0.0]), "$\\mathbf{v}_b$", fontsize=9, color=ORANGE)
-    ax.text(*((half + pa) / 2 + [0.9, 0.6]), "$\\Delta v$ (half)", fontsize=9, color=rust)
-    ax.text(*((half + pb) / 2 + [0.9, 0.6]), "$\\mathbf{v}_a - \\mathbf{v}_b$", fontsize=8, color=ink)
-    note(xs[2], ny, "$\\Delta v = |\\mathbf{v}_a - \\mathbf{v}_b|/2$, after braking\nequal masses, plastic impact")
-    for x in xs[:2]:
-        arrow((x + cw + 1.2, mid - 11.5), (x + cw + 4.8, mid - 11.5))
-    arrow((50, top - 25.0), (50, mid + 2.6), color=slate)
-
-    # ---------------------------------------------------------------- stage 3
-    low = mid - 30.0
-    stage(low, "3. Weighted screening and rank stability", rust)
-    arrow((50, mid - 23.2), (50, low + 2.6), color=ochre)
-    hy = low - 3.0
-    head(xs[0], hy, "Zone score")
-    ax.text(xs[0] + cw / 2, low - 10.5, "$S_z=\\sum_{i\\in z} w_i\\,p_{m(i)}(\\Delta v_i)$", ha="center",
-            va="center", fontsize=11)
-    note(xs[0], low - 20.0, f"TTC weight $w_i$ = 1, 2 or 3\n{c['zone'].nunique()} occupied zones,\n"
-                            "braking 0, 4 or 8 m s$^{-2}$")
-
-    head(xs[1], hy, "Lankershim I3, MAIS2+ power")
-    z = thumb(xs[1] + 3.5, low - 27.0, 20, 21.5)
+    # 3: score -> spatial pattern -> rank probability
+    x, m = xs[2], xs[2] + pw / 2
+    text(m, 3.98, "$S_z=\\sum_{i\\in z} w_i\\,p_{m(i)}(\\Delta v_i)$", 12)
+    text(m, 3.68, f"{c['zone'].nunique()} zones")
+    z = inset(x + 0.62, 2.33, 1.05, 1.05)
     g = ranks[(ranks["decel"] == 0) & (ranks["scheme"] == "MAIS2+ risk, power form")].set_index("zone")
-    norm = Normalize(0, max(g["share"].get(f"Lankershim I3: {n}", 0.0) for n in ZONES))
-    for name, (x, y, w, h) in ZONES.items():
+    norm = Normalize(0, max(g["share"].get(f"Lankershim I3: {k}", 0.0) for k in ZONES))
+    for name, (zx, zy, zw, zh) in ZONES.items():
         zone = f"Lankershim I3: {name}"
-        share = g["share"].get(zone, 0.0)
-        z.add_patch(Rectangle((x, y), w, h, fc=SEQ(norm(share)), ec="#777777", lw=0.5))
+        z.add_patch(Rectangle((zx, zy), zw, zh, fc=SEQ(norm(g["share"].get(zone, 0.0))), ec="#777777", lw=0.5))
         if zone in g.index and g.loc[zone, "rank"] == 1:
-            z.text(x + w / 2, y + h / 2, "#1", ha="center", va="center", fontsize=8, color="white",
+            z.text(zx + zw / 2, zy + zh / 2, "#1", ha="center", va="center", fontsize=9, color="white",
                    fontweight="bold")
-            z.annotate("I3 south\nstop bar", (x, y + h / 2), (-52, y + h / 2), ha="center", va="center",
-                       fontsize=7.5, arrowprops={"arrowstyle": "-", "lw": 0.6, "color": "#333333"})
     z.set_xlim(-78, 78)
     z.set_ylim(-78, 78)
     z.set_aspect("equal")
     z.axis("off")
-    cax = fig.add_axes([(xs[1] + 25.0) / W, (low - 24.0) / H, 1.2 / W, 15.0 / H])
-    cb = fig.colorbar(plt.cm.ScalarMappable(norm, SEQ), cax=cax, ticks=[0, 0.05, 0.1])
-    cb.ax.tick_params(labelsize=7, length=2, pad=1)
-    cb.ax.yaxis.set_major_formatter(plt.matplotlib.ticker.PercentFormatter(1.0, decimals=0))
-    note(xs[1], low - 29.0, "share of network score")
-
-    head(xs[2], hy, "Probability of rank 1")
+    text(m, 3.45, "Intersection I3, power curve", 9)
     pr = pd.read_csv(OUT / "rank_probabilities.csv")
     pr = pr[pr["decel"] == 0].set_index(["scheme", "zone"])["p1"]
     i3, i4 = "Lankershim I3: South leg, stop-bar area", "Lankershim I4: South leg, upstream"
-    a = thumb(xs[2] + 8.0, low - 22.0, cw - 10.0, 15.0)
+    text(m, 2.22, "Probability of rank 1", 9)
+    a = inset(x + 0.62, 1.34, 1.28, 0.8)
     for y, scheme in ((1, "MAIS2+ risk, power form"), (0, "MAIS2+ risk, linear form")):
-        for off, zone, col in ((0.2, i3, rust), (-0.2, i4, "#8A8A8A")):
+        for off, zone, col in ((0.215, i3, navy), (-0.215, i4, "#B5B5B5")):
             val = pr.get((scheme, zone), 0.0)
-            a.barh(y + off, val, height=0.36, color=col)
-            a.text(val + 0.03, y + off, f"{val:.2f}", va="center", fontsize=7.5)
+            a.barh(y + off, val, height=0.43, color=col)
+            a.text(val + 0.03, y + off, f"{val:.2f}", va="center", fontsize=10.5)
     a.set_yticks([1, 0], ["power", "linear"])
     a.set_xlim(0, 1.0)
-    a.set_xticks([0, 0.5, 1])
-    for y, col, lab in ((low - 26.4, rust, "I3 south stop bar"), (low - 29.4, "#8A8A8A", "I4 south upstream")):
-        ax.add_patch(Rectangle((xs[2] + 6.0, y - 0.8), 1.8, 1.6, fc=col, ec="none"))
-        ax.text(xs[2] + 8.6, y, lab, va="center", fontsize=8)
-    for x in xs[:2]:
-        arrow((x + cw + 1.2, low - 15.0), (x + cw + 4.8, low - 15.0))
+    a.set_xticks([])
+    a.spines["bottom"].set_visible(False)
+    for y, col, lab in ((1.14, navy, "#1: I3 south stop bar"), (0.95, "#B5B5B5", "I4 south upstream")):
+        ax.add_patch(Rectangle((x + 0.3, y - 0.05), 0.11, 0.1, fc=col, ec="none"))
+        text(x + 0.48, y, lab, 9, ha="left")
     fig.savefig(FIG / "fig01_framework.png", dpi=600)
     fig.savefig(FIG / "fig01_framework.pdf")
     plt.close(fig)

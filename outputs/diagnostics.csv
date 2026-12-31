@@ -53,3 +53,21 @@ Equal TTC weights,2585,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.93
 Equal TTC weights,2585,8,TTC only,"Lankershim I4: South leg, upstream",1.0
 Equal TTC weights,2585,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.406
 Equal TTC weights,2585,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.95
+Unequal vehicle masses,2585,0,TTC only,"Lankershim I4: South leg, upstream",0.997
+Unequal vehicle masses,2585,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.713
+Unequal vehicle masses,2585,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.55
+Unequal vehicle masses,2585,4,TTC only,"Lankershim I4: South leg, upstream",0.997
+Unequal vehicle masses,2585,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.535
+Unequal vehicle masses,2585,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.708
+Unequal vehicle masses,2585,8,TTC only,"Lankershim I4: South leg, upstream",0.997
+Unequal vehicle masses,2585,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.442
+Unequal vehicle masses,2585,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.702
+Risk flat below 5th percentile,2585,0,TTC only,"Lankershim I4: South leg, upstream",0.997
+Risk flat below 5th percentile,2585,0,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.717
+Risk flat below 5th percentile,2585,0,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.637
+Risk flat below 5th percentile,2585,4,TTC only,"Lankershim I4: South leg, upstream",0.997
+Risk flat below 5th percentile,2585,4,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.529
+Risk flat below 5th percentile,2585,4,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.821
+Risk flat below 5th percentile,2585,8,TTC only,"Lankershim I4: South leg, upstream",0.997
+Risk flat below 5th percentile,2585,8,MAIS2+ power,"Lankershim I3: South leg, stop-bar area",0.496
+Risk flat below 5th percentile,2585,8,MAIS2+ linear,"Lankershim I4: South leg, upstream",0.831
