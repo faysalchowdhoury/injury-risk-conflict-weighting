@@ -7,7 +7,9 @@ paper/*.log
 paper/*.fls
 paper/*.fdb_latexmk
 __pycache__/
-paper/
+paper/*.blg
+paper/*.out
+paper/*.spl
 outputs_run.log
 src/explore.py
 src/refs.py

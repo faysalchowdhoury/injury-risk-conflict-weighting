@@ -1,0 +1,272 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage{amsmath,booktabs,graphicx,url,placeins,adjustbox,newtxtext,newtxmath}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\journal{Accident Analysis \& Prevention}
+
+\begin{document}
+\begin{frontmatter}
+\title{How much should severity count? Calibrating Delta-V weights for intersection traffic conflicts with crash injury data}
+\author{S M Tanvir Faysal Alam Chowdhoury}
+\affiliation{organization={Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology},
+  addressline={78 Lomb Memorial Drive}, city={Rochester}, state={NY}, postcode={14623}, country={USA}}
+
+\begin{abstract}
+Conflict-based screening often ranks locations by how close road users came to colliding, while the weight given to potential severity is chosen by judgement. We propose estimating that weight from crash data and testing how firmly it fixes a ranking. To that end, mode-specific injury-risk curves for Delta-V were fitted to 18,092 light-vehicle occupants in the Crash Investigation Sampling System (2017--2024) and applied to 2,585 conflicts from two signalised arterials in the NGSIM trajectory data. Results show that a curve logistic in the logarithm of Delta-V implies that risk of moderate or worse injury (MAIS2+) rises with Delta-V to a power between 1.7 and 2.2. Under this curve the first-ranked zone changed, and it stayed first in 71\% of bootstrap replicates without braking and a lower 44--53\% with braking. A curve that is logistic in Delta-V itself implied a power near 0.5 at conflict speeds and kept the original leader. Held-out log loss did not separate the two forms for MAIS2+, although it slightly favoured the power form for serious injury (MAIS3+). The reason is limited overlap: 76\% of rear-end conflicts lay below the 5th percentile of crash Delta-V. These findings enable agencies to screen under both forms and to flag locations whose priority depends on an assumption that crash data constrain weakly.
+\end{abstract}
+
+\begin{keyword}
+Traffic conflicts \sep Delta-V \sep Injury risk \sep Surrogate safety \sep Signalised intersections \sep Network screening
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+Conflict techniques let agencies study safety before enough crashes accumulate to support a diagnosis \citep{zheng2021,arun2021map}. Measures such as time-to-collision (TTC) and post-encroachment time describe how near an interaction came to a crash, and tools such as the Surrogate Safety Assessment Model extract them from trajectories \citep{gettman2008}. Neither quantity says how badly people might have been hurt: two conflicts with the same TTC can involve a queue creeping forward or a turning vehicle crossing a fast through movement.
+
+Delta-V, the change in velocity a vehicle would undergo in the collision, is a natural severity measure. It is linked to injury in crash data \citep{gabauer2008,kononen2011} and has been carried into conflict analysis \citep{laureshyn2017}. The open question is how strongly it should count. A score may multiply a TTC weight by Delta-V, by its square or by its fourth power, the last echoing a rule of thumb for fatality risk \citep{joksch1993}. Each choice can send limited treatment funds to a different approach.
+
+This study asks what injury data can say about that choice and whether the answer is firm enough to rank locations, and it makes the following contributions.
+\begin{itemize}
+\item Crash-mode-specific injury-risk curves for Delta-V are estimated from recent United States crash investigations and expressed as an implied weighting exponent.
+\item The curves are applied to real arterial conflicts, and location ranks carry joint uncertainty from conflict sampling and injury modelling.
+\item Two plausible curve forms are compared, which exposes a dependence of the ranking on an extrapolation that the crash data cannot settle for moderate injury.
+\item The gap between the speeds seen in conflicts and in investigated crashes is measured directly.
+\end{itemize}
+
+\section{Related work}
+\subsection{Severity in conflict analysis}
+Reviews describe crash proximity and potential consequence as separate dimensions of a traffic event, with proximity studied far more often \citep{arun2021map,zheng2021}. \citet{laureshyn2017} proposed Extended Delta-V, which combines proximity with the velocity change that would result after evasive braking. \citet{wang2014} evaluated a simulation-based metric that adds a severity term to conflict likelihood. Extreme value methods estimate crash frequency from conflicts \citep{songchitruksa2006}. A bivariate form using Delta-V as the severity indicator has been used to estimate severe and non-severe rear-end crashes at signalised intersections \citep{arun2021biv}.
+
+\subsection{Delta-V and injury}
+Fatality and injury risk rise steeply with Delta-V and depend on vehicle mass ratio \citep{evans1994,joksch1993}. Logistic models add crash direction and occupant factors to predict serious injury \citep{kononen2011}. Kinetic-energy formulations have also been proposed for two-vehicle crashes \citep{sobhani2011}. Reconstructed Delta-V carries error of its own when checked against event data recorders \citep{johnson2014}.
+
+Table~\ref{tab:related} places this study against the closest strands of work. What we address is the step between them: few conflict rankings state where their severity weight comes from, or how sure one can be of the order it produces. The comparison shows that only the last row joins an empirical weight to ranks with stated uncertainty, which is narrower than a new severity indicator and complements the indicators above.
+
+\begin{table}[htbp]
+\centering
+\caption{Position of this study relative to selected work.}
+\label{tab:related}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Study & Severity input & Source of weighting & Location ranks with uncertainty \\
+\midrule
+\citet{laureshyn2017} & Extended Delta-V & Indicator definition & Not the focus \\
+\citet{wang2014} & Simulated severity term & Metric definition & Not the focus \\
+\citet{arun2021biv} & Delta-V & Extreme value model & Not the focus \\
+\citet{kononen2011} & Delta-V and crash factors & Crash injury data & Not applied to conflicts \\
+This study & Delta-V by crash mode & Crash injury data & Yes \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\FloatBarrier
+
+\section{Methodology}
+Figure~\ref{fig:framework} shows the analysis pipeline, which links the two data sources. Injury risk is learned from crashes and then evaluated at the Delta-V each conflict would have produced. This separation matters because the conflict data contain no injuries and the crash data contain no near-misses, so Delta-V is the only quantity that joins them.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig01_framework}
+\caption{Analysis pipeline: risk curves learned from CISS crashes are evaluated at the Delta-V of each NGSIM conflict.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Injury-risk curves}
+For an occupant in crash mode $m$ with Delta-V $\Delta v$ (km\,h$^{-1}$), two forms were fitted by weighted maximum likelihood:
+\begin{align}
+\operatorname{logit} p_m(\Delta v) &= \alpha_m + \beta_m \ln \Delta v, \label{eq:power}\\
+\operatorname{logit} p_m(\Delta v) &= \alpha_m + \gamma_m \Delta v/10. \label{eq:linear}
+\end{align}
+We call Eq.~\eqref{eq:power} the power form, since $p_m$ approaches a multiple of $\Delta v^{\beta_m}$ when risk is small, and Eq.~\eqref{eq:linear} the linear form. The implied exponent is the elasticity $k=\partial \ln p/\partial \ln \Delta v$, equal to $\beta_m(1-p)$ and $\gamma_m(\Delta v/10)(1-p)$ respectively. Case weights were scaled to a mean of one.
+
+Intervals came from 1,000 bootstrap replicates that resampled primary sampling units within strata, without a finite population correction. The two forms were compared by five-fold cross-validated weighted log loss with folds grouped by sampling unit, repeated ten times. An ablation of the MAIS2+ power model changed one choice at a time: variants added age, sex and belt use, removed or trimmed the case weights, kept intersection-related crashes only, or kept Delta-V up to 40\,km\,h$^{-1}$.
+
+\subsection{Conflict Delta-V and zone scores}
+Assuming equal masses and a perfectly plastic impact,
+\begin{equation}
+\Delta v_i = \tfrac12 \left\lVert \mathbf{v}_{a,i}-\mathbf{v}_{b,i} \right\rVert ,
+\end{equation}
+where each speed is first reduced by $d\cdot\mathrm{TTC}_i$, floored at zero, for a braking rate $d$ of 0, 4 or 8\,m\,s$^{-2}$. This simplification keeps headings fixed and ignores reaction time, so it is not Extended Delta-V \citep{laureshyn2017}. Rear-end conflicts took the rear-end curve, lane changes the sideswipe or angle curve, and crossing conflicts the crossing or turning curve.
+
+Each intersection was divided into four quadrants of the central box (within 20\,m), stop-bar areas (to 45\,m) and upstream segments, giving 69 occupied zones. Zone $z$ scored
+\begin{equation}
+S_z=\sum_{i\in z} w_i\, p_{m(i)}(\Delta v_i),
+\end{equation}
+with TTC weight $w_i$ equal to 1, raised to 2 below 1.0\,s and to 3 below 0.5\,s. Power rules replaced $p$ with $\Delta v^k$, and $k=0$ gives the TTC-only score. Risk is zero when $\Delta v=0$. For rank uncertainty, replicate $j$ resampled conflicts with replacement and, for risk rules, used injury-model draw $j$. We report the share of replicates in which each zone ranked first.
+
+\FloatBarrier
+
+\section{Data and experimental setup}
+\subsection{Crash injury records}
+The Crash Investigation Sampling System (CISS) is a probability sample of police-reported crashes involving passenger vehicles, with scene and vehicle investigation \citep{ciss2025}. We pooled the 2017--2024 files and retained Delta-V only where the reconstruction program WinSMASH had computed it; only rear-end, same-direction sideswipe or angle, and crossing or turning configurations were kept. Injury severity is the maximum Abbreviated Injury Scale score (MAIS); fatalities were counted as events at every threshold. Table~\ref{tab:flow} traces the selection, in which the largest reductions come from restricting configurations and from requiring a computed Delta-V, so the sample represents reconstructable vehicle-to-vehicle crashes rather than all crashes. By crash mode, Table~\ref{tab:sample} shows that sideswipes are far rarer than the other two, which hold thousands of occupants each. This imbalance explains why sideswipe intervals are wide in the models below, and why that curve deserves the least trust.
+
+\begin{table}[htbp]
+\centering
+\caption{Selection of the CISS analysis sample from vehicle records, 2017--2024.}
+\label{tab:flow}
+\begin{adjustbox}{max width=\columnwidth}\input{tab_flow}\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Analysis sample by crash mode. Delta-V in km\,h$^{-1}$; counts are unweighted.}
+\label{tab:sample}
+\resizebox{\textwidth}{!}{\input{tab_sample}}
+\end{table}
+
+Figure~\ref{fig:ciss} shows that observed Delta-V is concentrated between 10 and 30\,km\,h$^{-1}$ and that weighted injury proportions climb with it. Its upper bins are erratic for sideswipes because that group is small.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig03_ciss_sample}
+\caption{CISS sample by crash mode: occupants by Delta-V (top) and weighted proportion injured at each threshold (bottom).}
+\label{fig:ciss}
+\end{figure}
+
+\subsection{Arterial trajectories}
+NGSIM provides vehicle trajectories for Lankershim Boulevard in Los Angeles and Peachtree Street in Atlanta, with two recording periods at each site \citep{ngsim}. Because its positions and speeds contain known errors \citep{punzo2011,coifman2017}, positions were smoothed over five frames, and each period was processed separately because vehicle identifiers restart. A conflict was an encounter with TTC of at most 1.5\,s and, where observed, post-encroachment time of at most 5\,s. Pairs with overlapping footprints or heading differences above 150 degrees were removed as probable tracking errors. Conflicts within 76\,m of an intersection centre were retained, giving 2,585 in total: 2,147 rear-end, 412 lane-change and 26 crossing. Figure~\ref{fig:maps} maps them on the observed vehicle paths at all nine intersections. The maps show that conflicts follow the arterial through lanes and that Lankershim intersections 3 and 4 carry the most, so network rankings are decided mainly there. Few conflicts appear on side streets, which limits what the data can say about crossing movements.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{fig02_conflict_maps}
+\caption{Conflicts at the nine study intersections, drawn at the projected collision point over observed vehicle positions coloured by speed. Side streets were recorded only near each junction.}
+\label{fig:maps}
+\end{figure}
+\subsection{Baselines, metrics and settings}
+As baseline we take the TTC-only score ($k=0$), with fixed exponents of 1, 2 and 4 as the judgement-based alternatives. Each rule is compared with the baseline by whether the first zone changes (our benchmark question), the number of top-five zones shared and the Spearman rank correlation $\rho$; stability is the bootstrap probability that the first zone ranks first. The analysis was written in Python with NumPy, pandas and SciPy, the optimiser was BFGS, and random seeds were fixed. Main settings were 1,000 bootstrap replicates, five cross-validation folds repeated ten times and a gradient tolerance of $10^{-6}$; code and derived results are public (see Data and code availability).
+
+\FloatBarrier
+
+\section{Results}
+\subsection{What crash data imply for the exponent}
+Table~\ref{tab:coef} reports the fitted coefficients, and Figure~\ref{fig:curves} sets both curves against weighted observed proportions. The two forms are close across the range where data are dense, which indicates that the observed proportions alone cannot choose between them. Slopes are positive in every mode and outcome, and higher thresholds give steeper power-form slopes, so serious injury depends more strongly on Delta-V than minor injury does.
+
+\begin{table}[htbp]
+\centering
+\caption{Fitted injury-risk coefficients by outcome, crash mode and curve form, with PSU-bootstrap intervals.}
+\label{tab:coef}
+\resizebox{\textwidth}{!}{\input{tab_coef}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig04_risk_curves}
+\caption{Injury-risk curves by outcome and crash mode with 95\% bootstrap bands. Circles are weighted proportions in Delta-V bins.}
+\label{fig:curves}
+\end{figure}
+
+Figure~\ref{fig:k} translates the same fits into exponents, where they part sharply. At 7\,km\,h$^{-1}$ the MAIS2+ power form gives $k=2.22$ for rear-end impacts (95\% interval 1.72--2.57), 1.76 for sideswipes and 1.72 for crossing crashes. By contrast, the linear form gives about 0.5 for all three, and the two agree on an exponent near 2 only around 30\,km\,h$^{-1}$, well above most conflicts. For MAIS1+ the implied exponents stay at or below about 1, and for MAIS3+ the power form gives 1.9 to 2.6. No outcome supported a fourth power for these injury thresholds, which does not test the fatality rule of \citet{joksch1993}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig05_implied_exponent}
+\caption{Implied weighting exponent $k$ against Delta-V for the power and linear curve forms, with 95\% bootstrap bands.}
+\label{fig:k}
+\end{figure}
+
+Cross-validation barely separated the forms, since the power-minus-linear difference in log loss was 0.0001 for MAIS1+ (95\% interval $-0.0019$ to 0.0020), $-0.0006$ for MAIS2+ ($-0.0024$ to 0.0011) and $-0.0010$ for MAIS3+ ($-0.0018$ to $-0.0001$). Only the last interval excludes zero, in favour of the power form.
+
+\subsection{Conflicts sit below the crash data}
+Figure~\ref{fig:support} overlays the two Delta-V distributions, where median conflict Delta-V without braking was 6.6\,km\,h$^{-1}$ for rear-end events, and 76\% of them lay below the 5th percentile of rear-end crashes. The share rose to 86\% with braking at 4\,m\,s$^{-2}$ and 93\% at 8\,m\,s$^{-2}$. Lane-change conflicts overlapped better, with 26\% below the corresponding percentile without braking.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig06_support_gap}
+\caption{Delta-V in investigated crashes and in conflicts, by crash mode (columns) and assumed braking (rows). Density is on a logarithmic scale.}
+\label{fig:support}
+\end{figure}
+
+Angle explains part of the spread, as Figure~\ref{fig:polar} shows, with rear-end and lane-change conflicts clustering at small heading differences and low Delta-V while the few crossing conflicts reach far higher values.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig07_angle_deltav}
+\caption{Conflict Delta-V against the difference in vehicle headings, by conflict type and assumed braking rate.}
+\label{fig:polar}
+\end{figure}
+\FloatBarrier
+
+\subsection{Effect on location ranking}
+Table~\ref{tab:rank} benchmarks each rule against the TTC-only baseline. Its columns give the first zone without braking, the number of top-five zones shared with the baseline, the Spearman correlation $\rho$ and the probability $P_d$ that the first zone ranks first at braking $d$; LK denotes Lankershim. TTC alone placed the south upstream segment of Lankershim intersection 4 first in almost every replicate. The MAIS2+ and MAIS3+ power forms moved the south stop-bar area of intersection 3 to first place. Both linear forms, and both MAIS1+ curves, kept the TTC-only leader.
+
+\begin{table}[htbp]
+\centering
+\caption{Location ranking under each scoring rule compared with the TTC-only baseline.}
+\label{tab:rank}
+\resizebox{\textwidth}{!}{\input{tab_rank}}
+\end{table}
+
+Figure~\ref{fig:heat} shows where the weight moves on four intersections: under the power curve, density at intersection 3 concentrates on the east side, at and just south of the junction, whereas at Peachtree intersection 2 the peak barely moves.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{fig08_heatmaps.png}
+\caption{Weighted conflict density without braking. Each panel is scaled to its own maximum, so colours compare places within a panel.}
+\label{fig:heat}
+\end{figure}
+
+The same comparison appears in planning units in Figure~\ref{fig:zones}. In these units, the stop-bar area south of intersection 3 holds 6\% of the network score under TTC only, 10\% under the MAIS2+ power curve and 8\% under the linear curve. The north-east box quadrant of intersection 4 rises from sixth to second under the power curve.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{fig09_zone_diagrams}
+\caption{Zone diagrams for three Lankershim intersections without braking, showing each zone's share of the network score.}
+\label{fig:zones}
+\end{figure}
+
+Figure~\ref{fig:bump} follows the leading zones across rules ordered roughly by the weight they give to speed. Some zones far down the TTC list reach the top five only under a fourth power. Figure~\ref{fig:prob} adds uncertainty: the power-curve leader holds first place with probability 0.71, whereas under the linear curve two zones split it at 0.56 and 0.43.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{fig10_rank_bump}
+\caption{Network rank of the leading zones across scoring rules under three braking assumptions, on a logarithmic scale.}
+\label{fig:bump}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig11_rank_probability.png}
+\caption{Bootstrap probability that each leading zone takes each of the first five ranks, without braking.}
+\label{fig:prob}
+\end{figure}
+
+The change comes largely through conflict mix, shown in Figure~\ref{fig:mix}: rear-end events supply 82\% of the TTC-only score. Their share falls to 63\% under the MAIS2+ linear curve and 45\% under the power curve, while lane changes rise to 45\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig12_score_composition}
+\caption{Share of the total network score contributed by each conflict type, by scoring rule and braking rate.}
+\label{fig:mix}
+\end{figure}
+
+\subsection{Sensitivity}
+Figure~\ref{fig:sens} reports an ablation of the risk model, changing one modelling choice at a time. Adjusting for occupant factors, removing or trimming weights and capping Delta-V all kept the power-curve leader. Restricting to intersection-related crashes did not: a box quadrant of intersection 4 came first, with probability between 0.35 and 0.52. That subset holds only four MAIS2+ sideswipe events, so its sideswipe curve is poorly determined. Braking lowered the probability of the MAIS2+ power leader from 0.71 to 0.53 and 0.44.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig13_sensitivity}
+\caption{Agreement with the TTC-only ranking and stability of the first zone, for all scoring rules and braking rates.}
+\label{fig:sens}
+\end{figure}
+\FloatBarrier
+
+\section{Discussion}
+Crash data narrow the choice of weight without fixing it. If the power form holds down to walking pace, squaring Delta-V is a reasonable weight for moderate or serious injury, and the fourth power overweights speed. The linear form says the opposite about low speeds: risk changes slowly there, so severity weighting should be mild. Since both describe the observed crashes well, a practical step for an analyst is to compute the ranking under both and to treat locations that lead only under one as candidates for site review.
+
+This disagreement has a clear mechanism: CISS investigates crashes severe enough to be reported and sampled, whereas everyday arterial conflicts occur at speeds where collisions would mostly damage bumpers. Ratios of very small risks then decide the ranking, and those ratios come from the functional form. Low-speed injury data, or event data recorder records from minor impacts, would constrain this region.
+
+\subsection{Limitations and threats to validity}
+Among the limitations, CISS samples crashes in which at least one passenger vehicle was towed, which is likely to overstate injury risk at low Delta-V; the effect on exponents and ranks is unknown. Conflict Delta-V assumes equal masses, while WinSMASH values reflect actual masses and carry reconstruction error \citep{johnson2014}. Scores describe one occupant's risk per conflict, not expected injuries, and no conflict was converted to a crash probability. The trajectories cover two short periods per site, contain no pedestrians or cyclists, and have only 26 crossing conflicts; side streets were recorded only near each junction. No conflict was checked against video, and no crash history was available to validate any ranking. The findings therefore concern how sensitive screening is, not which location is truly most dangerous.
+
+\section{Conclusion}
+Injury records give an empirical handle on how strongly Delta-V should weight traffic conflicts. The answer depends on the outcome and on the assumed curve: about 2 for MAIS2+ under a power form and about 0.5 under a linear form at typical conflict speeds. That difference was enough to change the first-ranked zone on the study arterials. Future work should test the method where crash histories exist at the observed intersections, use mass-specific Delta-V from vehicle classes, include vulnerable road users and obtain injury evidence below 10\,km\,h$^{-1}$.
+
+\section*{Data and code availability}
+CISS files are published by the National Highway Traffic Safety Administration and NGSIM trajectories by the U.S. Department of Transportation. The analysis code and derived results are public (see Data and code availability).
+
+\section*{Declaration of generative AI in the writing process}
+During the preparation of this work the author used Claude (Anthropic) to write analysis and figure code, run the analysis and draft the manuscript. The author takes full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+\end{document}
