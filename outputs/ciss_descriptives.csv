@@ -1,0 +1,4 @@
+mode,occupants,dv_median,dv_p05,dv_p95,mais1,mais2,mais3
+Crossing/turning,12870,18.0,7.0,41.0,5804.0,1494.0,568.0
+Rear-end,4665,21.0,10.0,53.0,1811.0,404.0,169.0
+Same-direction sideswipe/angle,557,13.0,5.0,39.0,200.0,54.0,22.0

@@ -1,0 +1,51 @@
+{
+  "flow": [
+    [
+      "Vehicle records, 2017-2024",
+      47333
+    ],
+    [
+      "Light vehicles",
+      45206
+    ],
+    [
+      "Rear-end, sideswipe or crossing/turning configuration",
+      26909
+    ],
+    [
+      "Delta-V computed by WinSMASH",
+      17445
+    ],
+    [
+      "Occupants of those vehicles",
+      21627
+    ],
+    [
+      "Known injury severity and case weight",
+      18092
+    ]
+  ],
+  "cv": {
+    "mais1": {
+      "log_all": 0.5555910580265533,
+      "log_low_dv": 0.49801595592126446,
+      "linear_all": 0.555146087247428,
+      "linear_low_dv": 0.4977185436462025
+    },
+    "mais2": {
+      "log_all": 0.1612000877793928,
+      "log_low_dv": 0.08102694296626925,
+      "linear_all": 0.16162704363446137,
+      "linear_low_dv": 0.08112222289673672
+    },
+    "mais3": {
+      "log_all": 0.06698898216649427,
+      "log_low_dv": 0.021852548318960004,
+      "linear_all": 0.06782426161241148,
+      "linear_low_dv": 0.02251964634429854
+    }
+  },
+  "conflicts": 2585,
+  "zones": 69,
+  "bootstrap": 1000
+}

@@ -1,0 +1,46 @@
+decel,scheme,top_zone,top_changed,top5_shared,spearman,top_prob
+0,TTC only,"Lankershim I4: South leg, upstream",False,5,0.9999999999999998,0.997
+0,Delta-V (k=1),"Lankershim I4: South leg, upstream",False,3,0.9587501963115818,0.904
+0,Delta-V squared (k=2),Lankershim I4: Box NE quadrant,True,3,0.8669864553953103,0.438
+0,Delta-V^4,"Lankershim I3: South leg, stop-bar area",True,2,0.6666849564060295,0.332
+0,"MAIS2+ risk, power form","Lankershim I3: South leg, stop-bar area",True,3,0.7984468711306878,0.712
+0,"MAIS2+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.9535791213057464,0.563
+0,"MAIS3+ risk, power form","Lankershim I3: South leg, stop-bar area",True,3,0.7695582860274172,0.626
+0,"MAIS3+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.9577086723704771,0.551
+0,"MAIS1+ risk, power form","Lankershim I4: South leg, upstream",False,4,0.9594810903053393,0.797
+0,"MAIS1+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.9915307919316119,0.976
+0,"MAIS2+ power, adjusted","Lankershim I3: South leg, stop-bar area",True,3,0.7923256339329675,0.761
+0,"MAIS2+ power, unweighted","Lankershim I3: South leg, stop-bar area",True,2,0.804275750730905,0.726
+0,"MAIS2+ power, trimmed","Lankershim I3: South leg, stop-bar area",True,3,0.7992143098241333,0.754
+0,"MAIS2+ power, junction",Lankershim I4: Box NE quadrant,True,2,0.7298890145162212,0.365
+0,"MAIS2+ power, dv_le40","Lankershim I3: South leg, stop-bar area",True,3,0.8332739699332393,0.688
+4,TTC only,"Lankershim I4: South leg, upstream",False,5,0.9999999999999998,0.997
+4,Delta-V (k=1),"Lankershim I4: South leg, upstream",False,3,0.8864363324540796,0.824
+4,Delta-V squared (k=2),Lankershim I4: Box NE quadrant,True,2,0.7928627741901998,0.511
+4,Delta-V^4,"Lankershim I3: South leg, stop-bar area",True,1,0.6529501134546933,0.315
+4,"MAIS2+ risk, power form","Lankershim I3: South leg, stop-bar area",True,2,0.7298774089616127,0.534
+4,"MAIS2+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.8912602768754161,0.715
+4,"MAIS3+ risk, power form","Lankershim I3: South leg, stop-bar area",True,2,0.7143092246927539,0.474
+4,"MAIS3+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.9006523504836244,0.669
+4,"MAIS1+ risk, power form","Lankershim I4: South leg, upstream",False,3,0.8823250161858951,0.793
+4,"MAIS1+ risk, linear form","Lankershim I4: South leg, upstream",False,4,0.9344382339497274,0.987
+4,"MAIS2+ power, adjusted","Lankershim I3: South leg, stop-bar area",True,2,0.7228607625305777,0.579
+4,"MAIS2+ power, unweighted","Lankershim I3: South leg, stop-bar area",True,2,0.7335684573446051,0.519
+4,"MAIS2+ power, trimmed","Lankershim I3: South leg, stop-bar area",True,2,0.7312661202344216,0.561
+4,"MAIS2+ power, junction",Lankershim I4: Box NW quadrant,True,2,0.6783306392169524,0.345
+4,"MAIS2+ power, dv_le40","Lankershim I3: South leg, stop-bar area",True,2,0.7579805397192474,0.508
+8,TTC only,"Lankershim I4: South leg, upstream",False,5,0.9999999999999998,0.997
+8,Delta-V (k=1),"Lankershim I4: South leg, upstream",False,3,0.8230897996198923,0.761
+8,Delta-V squared (k=2),Lankershim I4: Box NW quadrant,True,2,0.7499429106251665,0.652
+8,Delta-V^4,Lankershim I4: Box NW quadrant,True,1,0.6343660750289535,0.231
+8,"MAIS2+ risk, power form","Lankershim I3: South leg, stop-bar area",True,2,0.6881252924714925,0.437
+8,"MAIS2+ risk, linear form","Lankershim I4: South leg, upstream",False,3,0.8261596665574676,0.711
+8,"MAIS3+ risk, power form","Lankershim I3: South leg, stop-bar area",True,2,0.6861883526180224,0.399
+8,"MAIS3+ risk, linear form","Lankershim I4: South leg, upstream",False,3,0.8392796931121048,0.631
+8,"MAIS1+ risk, power form","Lankershim I4: South leg, upstream",False,3,0.8118153478312974,0.734
+8,"MAIS1+ risk, linear form","Lankershim I4: South leg, upstream",False,3,0.8654101081164662,0.971
+8,"MAIS2+ power, adjusted","Lankershim I3: South leg, stop-bar area",True,2,0.6942467533291575,0.48
+8,"MAIS2+ power, unweighted","Lankershim I3: South leg, stop-bar area",True,2,0.6817297363515439,0.417
+8,"MAIS2+ power, trimmed","Lankershim I3: South leg, stop-bar area",True,2,0.6894044036954823,0.464
+8,"MAIS2+ power, junction",Lankershim I4: Box NW quadrant,True,1,0.6311317509340082,0.523
+8,"MAIS2+ power, dv_le40","Lankershim I3: South leg, stop-bar area",True,2,0.709723999139433,0.441

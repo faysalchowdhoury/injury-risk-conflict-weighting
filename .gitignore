@@ -1,0 +1,13 @@
+data/
+outputs/*.png
+outputs/ciss_analysis_sample.csv
+outputs/humanized_check.tex
+paper/*.aux
+paper/*.log
+paper/*.fls
+paper/*.fdb_latexmk
+__pycache__/
+paper/
+outputs_run.log
+src/explore.py
+src/refs.py
